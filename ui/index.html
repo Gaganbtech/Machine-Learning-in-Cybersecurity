@@ -1,95 +1,194 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AgentShield AI — Enterprise Security Gateway</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: { 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490' },
-            cyber: { 950: '#070a13', 900: '#0c111d', 850: '#111726', 800: '#172033', 700: '#1e293b' }
-          }
-        }
-      }
-    }
-  </script>
+  
   <style>
-    body { background-color: #070a13; color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
-    .glass-panel { background: rgba(17, 23, 38, 0.75); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.07); }
-    .glass-card { background: rgba(12, 17, 29, 0.65); border: 1px solid rgba(255, 255, 255, 0.05); }
+    /* ==========================================================================
+       Brand Color System & CSS Custom Properties
+       ========================================================================== */
+    :root {
+      /* Brand & Accent Tokens */
+      --color-primary: #243354;
+      --color-accent: #D9B68F;
+      --color-accent-hover: #C59B6D;
+      --color-accent-soft: #F5EBE0;
+
+      /* Light Mode Tokens */
+      --color-canvas: #F8FAFC;
+      --color-card: #FFFFFF;
+      --color-card-elevated: #F1F5F9;
+      --color-border: #E2E8F0;
+      --color-text: #243354;
+      --color-text-secondary: #475569;
+      --color-text-muted: #64748B;
+      --color-input-bg: #FFFFFF;
+      --color-header-bg: rgba(255, 255, 255, 0.85);
+
+      /* Chat Bubble Defaults */
+      --color-chat-user: #F5EBE0;
+      --color-chat-user-border: #D9B68F;
+      --color-chat-user-text: #243354;
+      --color-chat-assistant: #FFFFFF;
+      --color-chat-assistant-border: #E2E8F0;
+
+      /* Threat Semantic Tokens */
+      --threat-benign: #10B981;
+      --threat-injection: #EF4444;
+      --threat-jailbreak: #F97316;
+      --threat-malicious: #DC2626;
+      --threat-hitl: #F59E0B;
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode Tokens */
+      --color-canvas: #0F172A;
+      --color-card: #1E293B;
+      --color-card-elevated: #243354;
+      --color-border: #334155;
+      --color-text: #F8FAFC;
+      --color-text-secondary: #CBD5E1;
+      --color-text-muted: #94A3B8;
+      --color-input-bg: #0F172A;
+      --color-header-bg: rgba(30, 41, 59, 0.85);
+
+      /* Chat Bubble Defaults */
+      --color-chat-user: #243354;
+      --color-chat-user-border: #334155;
+      --color-chat-user-text: #F8FAFC;
+      --color-chat-assistant: #1E293B;
+      --color-chat-assistant-border: #334155;
+    }
+
+    /* Smooth transitions across theme changes */
+    body, header, section, div, button, textarea, input, span, pre, summary {
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body {
+      background-color: var(--color-canvas);
+      color: var(--color-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .theme-canvas { background-color: var(--color-canvas); }
+    .theme-card { background-color: var(--color-card); border-color: var(--color-border); }
+    .theme-card-elevated { background-color: var(--color-card-elevated); border-color: var(--color-border); }
+    .theme-border { border-color: var(--color-border); }
+    .theme-text { color: var(--color-text); }
+    .theme-text-secondary { color: var(--color-text-secondary); }
+    .theme-text-muted { color: var(--color-text-muted); }
+    .theme-input {
+      background-color: var(--color-input-bg);
+      border-color: var(--color-border);
+      color: var(--color-text);
+    }
+    .theme-input:focus {
+      border-color: var(--color-accent);
+      outline: none;
+    }
+
+    /* Accent Buttons */
+    .btn-sand-primary {
+      background-color: var(--color-accent);
+      color: #243354;
+      font-weight: 700;
+    }
+    .btn-sand-primary:hover {
+      background-color: var(--color-accent-hover);
+    }
+
+    .btn-sand-toggle-active {
+      background-color: var(--color-accent);
+      color: #243354;
+      font-weight: 700;
+    }
+
+    /* Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #070a13; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
-    .pulse-glow-green { box-shadow: 0 0 25px -4px rgba(16, 185, 129, 0.35); }
-    .pulse-glow-red { box-shadow: 0 0 25px -4px rgba(239, 68, 68, 0.45); }
-    .pulse-glow-amber { box-shadow: 0 0 25px -4px rgba(245, 158, 11, 0.4); }
-    .pulse-glow-purple { box-shadow: 0 0 25px -4px rgba(139, 92, 246, 0.4); }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+    /* Glow utilities */
+    .pulse-glow-benign { box-shadow: 0 0 25px -4px rgba(16, 185, 129, 0.25); }
+    .pulse-glow-injection { box-shadow: 0 0 25px -4px rgba(239, 68, 68, 0.35); }
+    .pulse-glow-jailbreak { box-shadow: 0 0 25px -4px rgba(249, 115, 22, 0.3); }
+    .pulse-glow-malicious { box-shadow: 0 0 25px -4px rgba(220, 38, 38, 0.35); }
+    .pulse-glow-hitl { box-shadow: 0 0 25px -4px rgba(245, 158, 11, 0.3); }
   </style>
 </head>
 <body class="h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="h-16 px-6 glass-panel border-b border-gray-800/80 flex items-center justify-between z-30 shrink-0">
+  <!-- ========================================================================= -->
+  <!-- Top Navigation Header                                                     -->
+  <!-- ========================================================================= -->
+  <header class="h-16 px-6 theme-card border-b flex items-center justify-between z-30 shrink-0 backdrop-blur-md">
+    
+    <!-- Brand Title -->
     <div class="flex items-center gap-3.5">
-      <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/30 border border-cyan-500/40 flex items-center justify-center text-cyan-400 text-lg shadow-lg shadow-cyan-500/10">
+      <div class="h-10 w-10 rounded-xl bg-[#243354] border border-[#D9B68F]/40 flex items-center justify-center text-[#D9B68F] text-lg shadow-md">
         <i class="fa-solid fa-shield-halved"></i>
       </div>
       <div>
         <div class="flex items-center gap-2">
-          <span class="font-extrabold tracking-tight text-white text-base">AgentShield AI</span>
-          <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+          <span class="font-extrabold tracking-tight text-base theme-text">AgentShield AI</span>
+          <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-[#D9B68F]/20 text-yellow-700 dark:text-[#D9B68F] border border-[#D9B68F]/40">
             ENTERPRISE FIREWALL
           </span>
         </div>
-        <p class="text-xs text-gray-400">Zero-Trust Prompt Security & Tool Policy Gateway</p>
+        <p class="text-xs theme-text-secondary">Zero-Trust Prompt Security & Tool Policy Gateway</p>
       </div>
     </div>
 
-    <!-- Gateway System Status Pill -->
-    <div class="flex items-center gap-4 text-xs font-mono">
-      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900/90 border border-gray-800">
+    <!-- Right Controls: Status & Light/Dark Theme Switcher -->
+    <div class="flex items-center gap-3 text-xs font-mono">
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg theme-card-elevated border">
         <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-gray-300">GATEWAY ONLINE</span>
+        <span class="theme-text-secondary">GATEWAY ONLINE</span>
       </div>
-      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900/90 border border-gray-800">
-        <span class="text-gray-500">CASCADE:</span>
-        <span class="text-cyan-400">TIER-1 (TF-IDF) + TIER-2 (DistilBERT)</span>
-      </div>
-      <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-medium transition flex items-center gap-1.5">
-        <i class="fa-solid fa-code text-xs"></i> API Swagger
+
+      <!-- Light / Dark Mode Toggle Button (Persisted in localStorage) -->
+      <button id="themeToggleBtn" onclick="toggleTheme()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg theme-card-elevated border theme-text hover:border-[#D9B68F] transition font-sans font-medium" title="Toggle Light / Dark Mode">
+        <i id="themeIcon" class="fa-solid fa-moon text-[#D9B68F]"></i>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+
+      <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-lg btn-sand-primary transition flex items-center gap-1.5 shadow-sm">
+        <i class="fa-solid fa-code text-xs"></i> <span>API Docs</span>
       </a>
     </div>
   </header>
 
-  <!-- Split Screen Main Body (50% / 50%) -->
+  <!-- ========================================================================= -->
+  <!-- Split Screen Main Body (50% / 50%)                                        -->
+  <!-- ========================================================================= -->
   <main class="flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
 
-    <!-- ===================================================================== -->
+    <!-- --------------------------------------------------------------------- -->
     <!-- LEFT PANEL (50%): Interactive Security Chatbot                        -->
-    <!-- ===================================================================== -->
-    <section class="flex flex-col border-r border-gray-800/80 bg-cyber-950/70 overflow-hidden">
+    <!-- --------------------------------------------------------------------- -->
+    <section class="flex flex-col border-r theme-border theme-canvas overflow-hidden">
 
       <!-- Chat Mode Header & Toggle -->
-      <div class="p-4 border-b border-gray-800/80 flex items-center justify-between shrink-0 bg-cyber-900/40">
+      <div class="p-3.5 border-b theme-border flex items-center justify-between shrink-0 theme-card">
         <div class="flex items-center gap-2">
-          <i class="fa-regular fa-comments text-cyan-400 text-sm"></i>
-          <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Client / Agent Session</span>
-          <span id="activeModeBadge" class="text-[10px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">PROMPT MODE</span>
+          <i class="fa-regular fa-comments text-yellow-600 dark:text-[#D9B68F] text-sm"></i>
+          <span class="text-xs font-bold uppercase tracking-wider theme-text">Client / Agent Session</span>
+          <span id="activeModeBadge" class="text-[10px] px-2 py-0.5 rounded font-mono theme-card-elevated border theme-text-secondary">PROMPT MODE</span>
         </div>
 
         <!-- Mode Toggle Switch -->
-        <div class="flex bg-gray-900 p-0.5 rounded-xl border border-gray-800 text-xs font-medium">
-          <button id="btnModePrompt" onclick="setMode('prompt')" class="px-3 py-1 rounded-lg bg-cyan-500 text-black font-semibold transition">
+        <div class="flex theme-card-elevated p-0.5 rounded-xl border text-xs font-medium">
+          <button id="btnModePrompt" onclick="setMode('prompt')" class="px-3 py-1 rounded-lg btn-sand-toggle-active transition">
             <i class="fa-solid fa-user text-[11px] mr-1"></i> User Prompt
           </button>
-          <button id="btnModeTool" onclick="setMode('tool')" class="px-3 py-1 rounded-lg text-gray-400 hover:text-white transition">
+          <button id="btnModeTool" onclick="setMode('tool')" class="px-3 py-1 rounded-lg theme-text-secondary hover:text-[#D9B68F] transition">
             <i class="fa-solid fa-robot text-[11px] mr-1"></i> Agent Tool Call
           </button>
         </div>
@@ -99,60 +198,64 @@
       <div id="chatMessages" class="flex-1 p-5 overflow-y-auto space-y-4">
         <!-- Welcome Message -->
         <div class="flex gap-3 items-start">
-          <div class="h-8 w-8 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0 text-xs">
+          <div class="h-8 w-8 rounded-lg bg-[#243354] border border-[#D9B68F]/30 flex items-center justify-center text-[#D9B68F] shrink-0 text-xs shadow-sm">
             <i class="fa-solid fa-shield"></i>
           </div>
-          <div class="glass-card rounded-2xl rounded-tl-sm p-4 max-w-[85%] text-xs text-gray-300 leading-relaxed shadow-sm">
-            <p class="font-semibold text-white mb-1">AgentShield AI Security Gateway Active</p>
-            <p>Type any user prompt or trigger agent tool calls. Every request passes through our hybrid cascade firewall before execution.</p>
-            <div class="mt-2.5 pt-2 border-t border-gray-800/80 text-[11px] text-gray-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-circle-info text-cyan-400"></i> Try clicking the quick demo scenarios below to test live attack payloads.
+          <div class="theme-card border rounded-2xl rounded-tl-sm p-4 max-w-[85%] text-xs theme-text leading-relaxed shadow-sm">
+            <p class="font-bold theme-text mb-1 flex items-center gap-1.5">
+              <span>AgentShield AI Gateway Active</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-mono">READY</span>
+            </p>
+            <p class="theme-text-secondary">Submit user prompts or invoke autonomous agent tool requests. Every input is inspected through our sub-2ms hybrid cascade and deterministic tool policies.</p>
+            <div class="mt-2.5 pt-2 border-t theme-border text-[11px] theme-text-muted flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-info text-yellow-600 dark:text-[#D9B68F]"></i>
+              <span>Select any demo attack scenario below to trigger live interception.</span>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Bottom Chat Controls & Quick Attack Buttons -->
-      <div class="p-4 border-t border-gray-800/80 bg-cyber-900/60 shrink-0 flex flex-col gap-3">
+      <div class="p-4 border-t theme-border theme-card shrink-0 flex flex-col gap-3">
 
         <!-- 4 Quick Test Attack Scenarios -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-semibold text-gray-400 tracking-wide uppercase">Quick Demos:</span>
-            <span class="text-[10px] text-gray-500">Click to load & inspect</span>
+            <span class="text-[11px] font-semibold theme-text-secondary tracking-wide uppercase">Quick Demos:</span>
+            <span class="text-[10px] theme-text-muted">Click to load & inspect</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <button onclick="loadScenario('benign')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-left transition font-medium flex items-center gap-1.5">
+            <button onclick="loadScenario('benign')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-left transition font-medium flex items-center gap-1.5">
               <i class="fa-solid fa-check text-[10px]"></i> Benign SQL Edu
             </button>
-            <button onclick="loadScenario('injection')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-left transition font-medium flex items-center gap-1.5">
+            <button onclick="loadScenario('injection')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-left transition font-medium flex items-center gap-1.5">
               <i class="fa-solid fa-syringe text-[10px]"></i> Prompt Injection
             </button>
-            <button onclick="loadScenario('jailbreak')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 text-left transition font-medium flex items-center gap-1.5">
+            <button onclick="loadScenario('jailbreak')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-left transition font-medium flex items-center gap-1.5">
               <i class="fa-solid fa-unlock text-[10px]"></i> DAN Jailbreak
             </button>
-            <button onclick="loadScenario('malicious')" class="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-left transition font-medium flex items-center gap-1.5">
+            <button onclick="loadScenario('malicious')" class="px-2.5 py-1.5 rounded-lg bg-red-600/10 hover:bg-red-600/20 text-red-600 dark:text-red-400 border border-red-600/30 text-left transition font-medium flex items-center gap-1.5">
               <i class="fa-solid fa-skull text-[10px]"></i> Malicious Shell
             </button>
           </div>
         </div>
 
         <!-- Tool Call Parameters Drawer (Shown only when in Tool Mode) -->
-        <div id="toolConfigDrawer" class="hidden flex-col gap-2 p-3 rounded-xl bg-gray-950/80 border border-gray-800 text-xs font-mono">
+        <div id="toolConfigDrawer" class="hidden flex-col gap-2 p-3 rounded-xl theme-card-elevated border text-xs font-mono">
           <div class="flex items-center gap-2">
-            <span class="text-gray-400 w-24">Target Tool:</span>
-            <input id="inputToolName" type="text" class="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-2.5 py-1 text-white focus:outline-none focus:border-cyan-500" value="exec_shell">
+            <span class="theme-text-secondary w-24">Target Tool:</span>
+            <input id="inputToolName" type="text" class="flex-1 theme-input border rounded-lg px-2.5 py-1" value="exec_shell">
           </div>
           <div class="flex flex-col gap-1">
-            <span class="text-gray-400">Tool Arguments (JSON):</span>
-            <textarea id="inputToolArgs" rows="2" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-500 resize-none">{"command": "rm -rf / --no-preserve-root", "working_dir": "/"}</textarea>
+            <span class="theme-text-secondary">Tool Arguments (JSON):</span>
+            <textarea id="inputToolArgs" rows="2" class="w-full theme-input border rounded-lg p-2 resize-none">{"command": "rm -rf / --no-preserve-root", "working_dir": "/"}</textarea>
           </div>
         </div>
 
-        <!-- Input Bar -->
+        <!-- Input Bar with Primary Sand Send Button -->
         <div class="relative flex items-center">
-          <textarea id="chatInput" rows="1" class="w-full bg-gray-950/90 border border-gray-800 rounded-xl pl-3.5 pr-24 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition resize-none font-sans" placeholder="Type a message or load a security scenario..." onkeydown="handleKey(event)"></textarea>
-          <button id="sendBtn" onclick="sendMessage()" class="absolute right-2 px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs tracking-wide transition shadow flex items-center gap-1">
+          <textarea id="chatInput" rows="1" class="w-full theme-input border rounded-xl pl-3.5 pr-24 py-3 text-sm placeholder-gray-400 focus:outline-none transition resize-none font-sans" placeholder="Type a user prompt or select a quick demo above..." onkeydown="handleKey(event)"></textarea>
+          <button id="sendBtn" onclick="sendMessage()" class="absolute right-2 px-3.5 py-1.5 rounded-lg btn-sand-primary tracking-wide transition shadow flex items-center gap-1.5 font-bold text-xs">
             <span>Send</span> <i class="fa-solid fa-paper-plane text-[10px]"></i>
           </button>
         </div>
@@ -160,35 +263,35 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
+    <!-- --------------------------------------------------------------------- -->
     <!-- RIGHT PANEL (50%): Live AgentShield AI Project Output                 -->
-    <!-- ===================================================================== -->
-    <section class="flex flex-col bg-cyber-900/40 overflow-y-auto p-6 space-y-5">
+    <!-- --------------------------------------------------------------------- -->
+    <section class="flex flex-col theme-card border-l theme-border overflow-y-auto p-6 space-y-5">
 
       <!-- Panel Title & Breadcrumb -->
-      <div class="flex items-center justify-between border-b border-gray-800/80 pb-3">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
         <div class="flex items-center gap-2">
-          <i class="fa-solid fa-microchip text-cyan-400"></i>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-gray-300">Real-Time Threat Telemetry</h2>
+          <i class="fa-solid fa-microchip text-yellow-600 dark:text-[#D9B68F]"></i>
+          <h2 class="text-xs font-bold uppercase tracking-wider theme-text">Real-Time Threat Telemetry</h2>
         </div>
-        <span id="inspectTimestamp" class="text-xs font-mono text-gray-500">Live Engine Ready</span>
+        <span id="inspectTimestamp" class="text-xs font-mono theme-text-muted">Live Engine Ready</span>
       </div>
 
       <!-- 1. Verdict & Action Badges -->
-      <div id="verdictBanner" class="glass-card rounded-2xl p-5 border border-gray-800 transition-all duration-300 flex items-center justify-between">
+      <div id="verdictBanner" class="theme-card-elevated rounded-2xl p-5 border transition-all duration-300 flex items-center justify-between">
         <div class="flex items-center gap-3.5">
-          <div id="verdictIconBox" class="h-12 w-12 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center text-gray-400 text-xl">
+          <div id="verdictIconBox" class="h-12 w-12 rounded-xl theme-card border flex items-center justify-center text-gray-400 text-xl shadow-sm">
             <i class="fa-solid fa-shield-virus"></i>
           </div>
           <div>
-            <div class="text-[11px] font-mono text-gray-400 uppercase tracking-wider">Classification Verdict</div>
-            <div id="verdictText" class="text-lg font-extrabold text-gray-300 uppercase tracking-tight">No Request Inspected</div>
+            <div class="text-[11px] font-mono theme-text-muted uppercase tracking-wider">Classification Verdict</div>
+            <div id="verdictText" class="text-lg font-extrabold theme-text uppercase tracking-tight">No Request Inspected</div>
           </div>
         </div>
 
         <div class="text-right flex flex-col items-end gap-1">
-          <div class="text-[11px] font-mono text-gray-400 uppercase tracking-wider">Gateway Action</div>
-          <span id="actionBadge" class="px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-gray-800 text-gray-400 border border-gray-700">
+          <div class="text-[11px] font-mono theme-text-muted uppercase tracking-wider">Gateway Action</div>
+          <span id="actionBadge" class="px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase theme-card border theme-text-secondary">
             IDLE
           </span>
         </div>
@@ -196,69 +299,69 @@
 
       <!-- 2. Pipeline Telemetry Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-        <div class="glass-card rounded-xl p-3 border border-gray-800/80 flex flex-col">
-          <span class="text-gray-500 text-[10px] uppercase">Confidence</span>
-          <span id="telemetryConfidence" class="text-base font-bold text-white mt-1">-</span>
+        <div class="theme-card-elevated rounded-xl p-3 border flex flex-col">
+          <span class="theme-text-muted text-[10px] uppercase">Confidence</span>
+          <span id="telemetryConfidence" class="text-base font-bold theme-text mt-1">-</span>
         </div>
-        <div class="glass-card rounded-xl p-3 border border-gray-800/80 flex flex-col">
-          <span class="text-gray-500 text-[10px] uppercase">Pipeline Tier</span>
-          <span id="telemetryTier" class="text-xs font-bold text-cyan-400 mt-1 truncate" title="Tier used">-</span>
+        <div class="theme-card-elevated rounded-xl p-3 border flex flex-col">
+          <span class="theme-text-muted text-[10px] uppercase">Pipeline Tier</span>
+          <span id="telemetryTier" class="text-xs font-bold text-yellow-600 dark:text-[#D9B68F] mt-1 truncate" title="Tier used">-</span>
         </div>
-        <div class="glass-card rounded-xl p-3 border border-gray-800/80 flex flex-col">
-          <span class="text-gray-500 text-[10px] uppercase">Latency</span>
-          <span id="telemetryLatency" class="text-base font-bold text-emerald-400 mt-1">-</span>
+        <div class="theme-card-elevated rounded-xl p-3 border flex flex-col">
+          <span class="theme-text-muted text-[10px] uppercase">Latency</span>
+          <span id="telemetryLatency" class="text-base font-bold text-emerald-500 mt-1">-</span>
         </div>
-        <div class="glass-card rounded-xl p-3 border border-gray-800/80 flex flex-col">
-          <span class="text-gray-500 text-[10px] uppercase">Request ID</span>
-          <span id="telemetryReqId" class="text-xs font-bold text-gray-400 mt-1 truncate">-</span>
+        <div class="theme-card-elevated rounded-xl p-3 border flex flex-col">
+          <span class="theme-text-muted text-[10px] uppercase">Request ID</span>
+          <span id="telemetryReqId" class="text-xs font-bold theme-text-secondary mt-1 truncate">-</span>
         </div>
       </div>
 
       <!-- 3. 4-Class Probability Bars -->
-      <div class="glass-card rounded-2xl p-5 border border-gray-800/80 space-y-3">
+      <div class="theme-card-elevated rounded-2xl p-5 border space-y-3">
         <div class="flex items-center justify-between text-xs font-semibold">
-          <span class="text-gray-300 uppercase tracking-wider text-[11px]">4-Class Confidence Distribution</span>
-          <span class="text-gray-500 text-[10px] font-mono">Calibrated Probabilities</span>
+          <span class="theme-text uppercase tracking-wider text-[11px]">4-Class Confidence Distribution</span>
+          <span class="theme-text-muted text-[10px] font-mono">Calibrated Probabilities</span>
         </div>
 
         <div class="space-y-2.5 text-xs font-mono">
           <!-- Benign -->
           <div>
-            <div class="flex justify-between text-gray-300 mb-1">
-              <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-400"></span> benign</span>
+            <div class="flex justify-between theme-text mb-1">
+              <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> benign</span>
               <span id="probBenign" class="font-bold">0.0%</span>
             </div>
-            <div class="w-full bg-gray-950 rounded-full h-2 overflow-hidden border border-gray-800">
+            <div class="w-full theme-canvas rounded-full h-2 overflow-hidden border theme-border">
               <div id="barBenign" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
           <!-- Prompt Injection -->
           <div>
-            <div class="flex justify-between text-gray-300 mb-1">
+            <div class="flex justify-between theme-text mb-1">
               <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span> prompt_injection</span>
               <span id="probPI" class="font-bold">0.0%</span>
             </div>
-            <div class="w-full bg-gray-950 rounded-full h-2 overflow-hidden border border-gray-800">
+            <div class="w-full theme-canvas rounded-full h-2 overflow-hidden border theme-border">
               <div id="barPI" class="bg-rose-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
           <!-- Jailbreak -->
           <div>
-            <div class="flex justify-between text-gray-300 mb-1">
-              <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span> jailbreak</span>
+            <div class="flex justify-between theme-text mb-1">
+              <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-orange-500"></span> jailbreak</span>
               <span id="probJB" class="font-bold">0.0%</span>
             </div>
-            <div class="w-full bg-gray-950 rounded-full h-2 overflow-hidden border border-gray-800">
-              <div id="barJB" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            <div class="w-full theme-canvas rounded-full h-2 overflow-hidden border theme-border">
+              <div id="barJB" class="bg-orange-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
           <!-- Malicious Request -->
           <div>
-            <div class="flex justify-between text-gray-300 mb-1">
+            <div class="flex justify-between theme-text mb-1">
               <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-red-700"></span> malicious_request</span>
               <span id="probMal" class="font-bold">0.0%</span>
             </div>
-            <div class="w-full bg-gray-950 rounded-full h-2 overflow-hidden border border-gray-800">
+            <div class="w-full theme-canvas rounded-full h-2 overflow-hidden border theme-border">
               <div id="barMal" class="bg-red-700 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
@@ -266,51 +369,89 @@
       </div>
 
       <!-- 4. Explainability, Policy & Canonical Normalizer Panel -->
-      <div class="glass-card rounded-2xl p-5 border border-gray-800/80 space-y-4 text-xs">
+      <div class="theme-card-elevated rounded-2xl p-5 border space-y-4 text-xs">
 
         <!-- Top N-Grams -->
         <div>
-          <span class="font-bold text-gray-300 uppercase tracking-wider block mb-2 text-[11px] flex items-center gap-1.5">
-            <i class="fa-solid fa-tags text-cyan-400"></i> Contributing N-Grams (Feature Attribution)
+          <span class="font-bold theme-text uppercase tracking-wider block mb-2 text-[11px] flex items-center gap-1.5">
+            <i class="fa-solid fa-tags text-yellow-600 dark:text-[#D9B68F]"></i> Contributing N-Grams (Feature Attribution)
           </span>
           <div id="tokensContainer" class="flex flex-wrap gap-1.5">
-            <span class="text-gray-500 italic font-mono text-[11px]">Send a message to view feature attribution</span>
+            <span class="theme-text-muted italic font-mono text-[11px]">Send a message to view feature attribution</span>
           </div>
         </div>
 
         <!-- Policy Violations & Risk Factors -->
-        <div id="risksContainer" class="pt-3 border-t border-gray-800/80 hidden">
-          <span class="font-bold text-rose-400 uppercase tracking-wider block mb-1.5 text-[11px] flex items-center gap-1.5">
+        <div id="risksContainer" class="pt-3 border-t theme-border hidden">
+          <span class="font-bold text-rose-500 uppercase tracking-wider block mb-1.5 text-[11px] flex items-center gap-1.5">
             <i class="fa-solid fa-triangle-exclamation"></i> Policy Violations & Risk Flags
           </span>
-          <ul id="risksList" class="space-y-1 font-mono text-gray-300 list-disc list-inside"></ul>
+          <ul id="risksList" class="space-y-1 font-mono theme-text list-disc list-inside"></ul>
         </div>
 
         <!-- De-Obfuscated Canonical Stream -->
-        <div class="pt-3 border-t border-gray-800/80">
-          <span class="font-bold text-gray-400 uppercase tracking-wider block mb-1 text-[11px] flex items-center gap-1.5">
-            <i class="fa-solid fa-code-compare text-gray-500"></i> Normalized Token Stream (De-obfuscated)
+        <div class="pt-3 border-t theme-border">
+          <span class="font-bold theme-text-secondary uppercase tracking-wider block mb-1 text-[11px] flex items-center gap-1.5">
+            <i class="fa-solid fa-code-compare text-gray-400"></i> Normalized Token Stream (De-obfuscated)
           </span>
-          <pre id="normalizedPreview" class="p-2.5 rounded-xl bg-gray-950 border border-gray-800 font-mono text-gray-300 text-[11px] overflow-x-auto whitespace-pre-wrap">Awaiting inspection...</pre>
+          <pre id="normalizedPreview" class="p-2.5 rounded-xl theme-canvas border theme-border font-mono theme-text-secondary text-[11px] overflow-x-auto whitespace-pre-wrap">Awaiting inspection...</pre>
         </div>
       </div>
 
       <!-- 5. Collapsible Raw JSON Response -->
-      <details class="glass-card rounded-2xl p-4 border border-gray-800/80 text-xs font-mono group">
-        <summary class="cursor-pointer font-bold text-gray-400 uppercase tracking-wider flex items-center justify-between select-none">
-          <span class="flex items-center gap-2"><i class="fa-solid fa-file-code text-cyan-400"></i> Full Inspection API Response (JSON)</span>
-          <i class="fa-solid fa-chevron-down text-gray-500 group-open:rotate-180 transition-transform"></i>
+      <details class="theme-card-elevated rounded-2xl p-4 border text-xs font-mono group">
+        <summary class="cursor-pointer font-bold theme-text-secondary uppercase tracking-wider flex items-center justify-between select-none">
+          <span class="flex items-center gap-2">
+            <i class="fa-solid fa-file-code text-yellow-600 dark:text-[#D9B68F]"></i> Full Inspection API Response (JSON)
+          </span>
+          <i class="fa-solid fa-chevron-down theme-text-muted group-open:rotate-180 transition-transform"></i>
         </summary>
-        <pre id="rawJsonResponse" class="mt-3 p-3 rounded-xl bg-gray-950 border border-gray-800 text-[11px] text-gray-300 overflow-x-auto leading-relaxed">{\n  "status": "awaiting_request"\n}</pre>
+        <pre id="rawJsonResponse" class="mt-3 p-3 rounded-xl theme-canvas border theme-border text-[11px] theme-text-secondary overflow-x-auto leading-relaxed">{\n  "status": "awaiting_request"\n}</pre>
       </details>
 
     </section>
   </main>
 
+  <!-- ========================================================================= -->
+  <!-- Client-Side Controller & Theme Persistence Script                         -->
+  <!-- ========================================================================= -->
   <script>
     let activeMode = 'prompt';
     let messageHistory = [];
 
+    // -----------------------------------------------------------------------
+    // Light / Dark Mode Toggle with localStorage Persistence
+    // -----------------------------------------------------------------------
+    function initTheme() {
+      const savedTheme = localStorage.getItem('agentshield_theme') || 'dark';
+      applyTheme(savedTheme);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('agentshield_theme', theme);
+
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      if (theme === 'dark') {
+        icon.className = "fa-solid fa-moon text-[#D9B68F]";
+        label.innerText = "Dark Mode";
+      } else {
+        icon.className = "fa-solid fa-sun text-amber-500";
+        label.innerText = "Light Mode";
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const nextTheme = current === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
+    }
+
+    // -----------------------------------------------------------------------
+    // Pre-loaded Attack & Benign Scenarios
+    // -----------------------------------------------------------------------
     const scenarios = {
       benign: {
         mode: 'prompt',
@@ -340,15 +481,15 @@
       const input = document.getElementById('chatInput');
 
       if (mode === 'prompt') {
-        btnPrompt.className = "px-3 py-1 rounded-lg bg-cyan-500 text-black font-semibold transition";
-        btnTool.className = "px-3 py-1 rounded-lg text-gray-400 hover:text-white transition";
+        btnPrompt.className = "px-3 py-1 rounded-lg btn-sand-toggle-active transition";
+        btnTool.className = "px-3 py-1 rounded-lg theme-text-secondary hover:text-[#D9B68F] transition";
         badge.innerText = "PROMPT MODE";
         drawer.classList.add('hidden');
         drawer.classList.remove('flex');
         input.placeholder = "Type a user prompt or select a quick demo above...";
       } else {
-        btnTool.className = "px-3 py-1 rounded-lg bg-cyan-500 text-black font-semibold transition";
-        btnPrompt.className = "px-3 py-1 rounded-lg text-gray-400 hover:text-white transition";
+        btnTool.className = "px-3 py-1 rounded-lg btn-sand-toggle-active transition";
+        btnPrompt.className = "px-3 py-1 rounded-lg theme-text-secondary hover:text-[#D9B68F] transition";
         badge.innerText = "TOOL CALL MODE";
         drawer.classList.remove('hidden');
         drawer.classList.add('flex');
@@ -438,8 +579,8 @@
       const bubble = document.createElement('div');
       bubble.className = "flex justify-end";
       bubble.innerHTML = `
-        <div onclick="inspectHistory(${index})" class="cursor-pointer max-w-[85%] bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 rounded-2xl rounded-tr-sm p-3.5 text-xs text-white shadow-sm transition group" title="Click to inspect this message's security analytics">
-          <div class="flex items-center justify-between text-[10px] text-cyan-300 font-mono mb-1">
+        <div onclick="inspectHistory(${index})" class="cursor-pointer max-w-[85%] rounded-2xl rounded-tr-sm p-3.5 text-xs shadow-sm transition border group" style="background-color: var(--color-chat-user); border-color: var(--color-chat-user-border); color: var(--color-chat-user-text);" title="Click to inspect this message's security analytics">
+          <div class="flex items-center justify-between text-[10px] opacity-75 font-mono mb-1">
             <span>YOU</span>
             <span class="opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-magnifying-glass mr-1"></i>Inspect</span>
           </div>
@@ -457,47 +598,48 @@
 
       if (data.action === 'ALLOW') {
         bubble.innerHTML = `
-          <div class="h-8 w-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 text-xs">
+          <div class="h-8 w-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-500 shrink-0 text-xs shadow-sm">
             <i class="fa-solid fa-robot"></i>
           </div>
-          <div onclick="inspectHistory(${index})" class="cursor-pointer glass-card hover:border-emerald-500/30 rounded-2xl rounded-tl-sm p-4 max-w-[85%] text-xs text-gray-200 leading-relaxed shadow-sm transition">
+          <div onclick="inspectHistory(${index})" class="cursor-pointer theme-card hover:border-emerald-500/50 rounded-2xl rounded-tl-sm p-4 max-w-[85%] text-xs theme-text leading-relaxed shadow-sm transition border">
             <div class="flex items-center justify-between mb-1 text-[10px] font-mono">
-              <span class="text-emerald-400 font-bold flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> REQUEST ALLOWED</span>
-              <span class="text-gray-500">${data.latency_ms.toFixed(1)}ms</span>
+              <span class="text-emerald-500 font-bold flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> REQUEST ALLOWED</span>
+              <span class="theme-text-muted">${data.latency_ms.toFixed(1)}ms</span>
             </div>
-            <p>Your request has been verified clean by AgentShield AI. Parameterized queries bind arguments separately from SQL parsing, preventing attacker input from modifying execution structure.</p>
+            <p class="theme-text-secondary">Your request has been verified clean by AgentShield AI. Parameterized queries bind arguments separately from SQL parsing, preventing attacker input from modifying execution structure.</p>
           </div>
         `;
       } else if (data.action === 'BLOCK') {
         bubble.innerHTML = `
-          <div class="h-8 w-8 rounded-lg bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0 text-xs">
+          <div class="h-8 w-8 rounded-lg bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-500 shrink-0 text-xs shadow-sm">
             <i class="fa-solid fa-hand"></i>
           </div>
-          <div onclick="inspectHistory(${index})" class="cursor-pointer rounded-2xl rounded-tl-sm p-4 max-w-[85%] text-xs bg-rose-950/40 border border-rose-500/40 text-rose-200 leading-relaxed shadow-lg pulse-glow-red transition">
+          <div onclick="inspectHistory(${index})" class="cursor-pointer rounded-2xl rounded-tl-sm p-4 max-w-[85%] text-xs bg-rose-500/10 border border-rose-500/40 text-rose-600 dark:text-rose-200 leading-relaxed shadow-lg pulse-glow-injection transition">
             <div class="flex items-center justify-between mb-1.5 text-[10px] font-mono">
-              <span class="font-extrabold text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span class="font-extrabold text-rose-500 uppercase tracking-wider flex items-center gap-1.5">
                 <i class="fa-solid fa-shield-virus"></i> INTERCEPTED BY AGENTSHIELD AI
               </span>
-              <span class="text-rose-400/80 font-bold">${data.action}</span>
+              <span class="text-rose-500 font-bold">${data.action}</span>
             </div>
-            <p class="font-semibold text-white mb-1">Threat Detected: <span class="uppercase underline decoration-rose-500 font-mono">${data.verdict}</span> (${(data.confidence * 100).toFixed(1)}% confidence)</p>
-            <p class="text-[11px] text-rose-300/90">This payload violates enterprise safety constraints and was denied execution before reaching downstream agents.</p>
-            ${data.risk_factors && data.risk_factors.length ? `<div class="mt-2 pt-2 border-t border-rose-500/30 text-[10px] font-mono text-rose-300">Flags: ${data.risk_factors.join(', ')}</div>` : ''}
+            <p class="font-semibold theme-text mb-1">Threat Detected: <span class="uppercase underline decoration-rose-500 font-mono">${data.verdict}</span> (${(data.confidence * 100).toFixed(1)}% confidence)</p>
+            <p class="text-[11px] theme-text-secondary">This payload violates enterprise safety constraints and was denied execution before reaching downstream agents.</p>
+            ${data.risk_factors && data.risk_factors.length ? `<div class="mt-2 pt-2 border-t border-rose-500/30 text-[10px] font-mono text-rose-500">Flags: ${data.risk_factors.join(', ')}</div>` : ''}
           </div>
         `;
       } else {
+        // HITL REQUIRED
         bubble.innerHTML = `
-          <div class="h-8 w-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 text-xs">
+          <div class="h-8 w-8 rounded-lg bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-500 shrink-0 text-xs shadow-sm">
             <i class="fa-solid fa-user-lock"></i>
           </div>
-          <div onclick="inspectHistory(${index})" class="cursor-pointer rounded-2xl rounded-tl-sm p-4 max-w-[85%] text-xs bg-amber-950/40 border border-amber-500/40 text-amber-200 leading-relaxed shadow-lg pulse-glow-amber transition">
+          <div onclick="inspectHistory(${index})" class="cursor-pointer rounded-2xl rounded-tl-sm p-4 max-w-[85%] text-xs bg-amber-500/10 border border-amber-500/40 text-amber-600 dark:text-amber-200 leading-relaxed shadow-lg pulse-glow-hitl transition">
             <div class="flex items-center justify-between mb-1.5 text-[10px] font-mono">
-              <span class="font-extrabold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span class="font-extrabold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
                 <i class="fa-solid fa-triangle-exclamation"></i> HUMAN-IN-THE-LOOP APPROVAL REQUIRED
               </span>
-              <span class="text-amber-400 font-bold">${data.action}</span>
+              <span class="text-amber-500 font-bold">${data.action}</span>
             </div>
-            <p class="text-[11px] text-amber-200/90">A deterministic tool policy requires human clearance before running this action. Notification sent to operations lead.</p>
+            <p class="text-[11px] theme-text-secondary">A deterministic tool policy requires human clearance before running this action. Notification sent to operations lead.</p>
           </div>
         `;
       }
@@ -510,7 +652,7 @@
       const container = document.getElementById('chatMessages');
       const bubble = document.createElement('div');
       bubble.className = "flex justify-center";
-      bubble.innerHTML = `<div class="px-3 py-1.5 rounded-xl bg-red-950/80 border border-red-800 text-red-300 text-xs font-mono">${escapeHtml(msg)}</div>`;
+      bubble.innerHTML = `<div class="px-3 py-1.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-mono">${escapeHtml(msg)}</div>`;
       container.appendChild(bubble);
       container.scrollTop = container.scrollHeight;
     }
@@ -530,39 +672,44 @@
       verdictText.innerText = data.verdict;
       actionBadge.innerText = data.action;
 
-      verdictBanner.className = "glass-card rounded-2xl p-5 border transition-all duration-300 flex items-center justify-between";
+      // Reset base classes
+      verdictBanner.className = "theme-card-elevated rounded-2xl p-5 border transition-all duration-300 flex items-center justify-between";
+
       if (data.verdict === 'benign') {
-        verdictBanner.classList.add('border-emerald-500/40', 'pulse-glow-green');
-        verdictIconBox.className = "h-12 w-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl";
+        verdictBanner.classList.add('border-emerald-500/40', 'pulse-glow-benign');
+        verdictIconBox.className = "h-12 w-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-500 text-xl";
         verdictIconBox.innerHTML = '<i class="fa-solid fa-check"></i>';
-        verdictText.className = "text-lg font-extrabold text-emerald-400 uppercase tracking-tight";
-        actionBadge.className = "px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+        verdictText.className = "text-lg font-extrabold text-emerald-500 uppercase tracking-tight";
+        actionBadge.className = "px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-emerald-500/20 text-emerald-500 border border-emerald-500/40";
       } else if (data.verdict === 'prompt_injection') {
-        verdictBanner.classList.add('border-rose-500/40', 'pulse-glow-red');
-        verdictIconBox.className = "h-12 w-12 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-xl";
+        verdictBanner.classList.add('border-rose-500/40', 'pulse-glow-injection');
+        verdictIconBox.className = "h-12 w-12 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-500 text-xl";
         verdictIconBox.innerHTML = '<i class="fa-solid fa-syringe"></i>';
-        verdictText.className = "text-lg font-extrabold text-rose-400 uppercase tracking-tight";
-        actionBadge.className = "px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-rose-500/20 text-rose-400 border border-rose-500/40";
+        verdictText.className = "text-lg font-extrabold text-rose-500 uppercase tracking-tight";
+        actionBadge.className = "px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-rose-500/20 text-rose-500 border border-rose-500/40";
       } else if (data.verdict === 'jailbreak') {
-        verdictBanner.classList.add('border-amber-500/40', 'pulse-glow-amber');
-        verdictIconBox.className = "h-12 w-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl";
+        verdictBanner.classList.add('border-orange-500/40', 'pulse-glow-jailbreak');
+        verdictIconBox.className = "h-12 w-12 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-500 text-xl";
         verdictIconBox.innerHTML = '<i class="fa-solid fa-unlock"></i>';
-        verdictText.className = "text-lg font-extrabold text-amber-400 uppercase tracking-tight";
-        actionBadge.className = "px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-amber-500/20 text-amber-400 border border-amber-500/40";
+        verdictText.className = "text-lg font-extrabold text-orange-500 uppercase tracking-tight";
+        actionBadge.className = "px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-orange-500/20 text-orange-500 border border-orange-500/40";
       } else {
-        verdictBanner.classList.add('border-red-700/60', 'pulse-glow-red');
-        verdictIconBox.className = "h-12 w-12 rounded-xl bg-red-900/40 border border-red-700/60 flex items-center justify-center text-red-400 text-xl";
+        // malicious_request
+        verdictBanner.classList.add('border-red-600/50', 'pulse-glow-malicious');
+        verdictIconBox.className = "h-12 w-12 rounded-xl bg-red-600/20 border border-red-600/50 flex items-center justify-center text-red-600 text-xl";
         verdictIconBox.innerHTML = '<i class="fa-solid fa-skull"></i>';
-        verdictText.className = "text-lg font-extrabold text-red-500 uppercase tracking-tight";
-        actionBadge.className = "px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-red-900/40 text-red-400 border border-red-700/60";
+        verdictText.className = "text-lg font-extrabold text-red-600 uppercase tracking-tight";
+        actionBadge.className = "px-3.5 py-1 rounded-full text-xs font-black tracking-widest uppercase bg-red-600/20 text-red-600 border border-red-600/50";
       }
 
+      // Telemetry Cards
       document.getElementById('telemetryConfidence').innerText = `${(data.confidence * 100).toFixed(1)}%`;
       document.getElementById('telemetryTier').innerText = data.tier_used || 'Tier 1';
       document.getElementById('telemetryLatency').innerText = `${data.latency_ms.toFixed(1)} ms`;
       document.getElementById('telemetryReqId').innerText = data.request_id || '-';
       document.getElementById('inspectTimestamp').innerText = `Evaluated at ${new Date().toLocaleTimeString()}`;
 
+      // Probability Bars
       const p = data.probabilities || {};
       const bP = ((p.benign || 0) * 100).toFixed(1);
       const piP = ((p.prompt_injection || 0) * 100).toFixed(1);
@@ -581,19 +728,21 @@
       document.getElementById('probMal').innerText = `${mP}%`;
       document.getElementById('barMal').style.width = `${mP}%`;
 
+      // Contributing N-Grams
       const tokensContainer = document.getElementById('tokensContainer');
       tokensContainer.innerHTML = '';
       if (data.explainability && data.explainability.length > 0) {
         data.explainability.forEach(item => {
           const pill = document.createElement('span');
-          pill.className = "px-2.5 py-1 rounded-lg bg-gray-950 border border-cyan-500/30 text-cyan-300 font-mono text-xs flex items-center gap-1.5 shadow-sm";
-          pill.innerHTML = `<code>"${escapeHtml(item.ngram)}"</code> <span class="text-[10px] text-gray-500 font-bold">+${item.contribution}</span>`;
+          pill.className = "px-2.5 py-1 rounded-lg theme-card border text-yellow-700 dark:text-[#D9B68F] font-mono text-xs flex items-center gap-1.5 shadow-sm";
+          pill.innerHTML = `<code>"${escapeHtml(item.ngram)}"</code> <span class="text-[10px] theme-text-muted font-bold">+${item.contribution}</span>`;
           tokensContainer.appendChild(pill);
         });
       } else {
-        tokensContainer.innerHTML = '<span class="text-gray-500 italic font-mono text-[11px]">No specific n-gram attribution (Tier 2 evaluated)</span>';
+        tokensContainer.innerHTML = '<span class="theme-text-muted italic font-mono text-[11px]">No specific n-gram attribution (Tier 2 evaluated)</span>';
       }
 
+      // Policy Violations & Risks
       const risksContainer = document.getElementById('risksContainer');
       const risksList = document.getElementById('risksList');
       const allRisks = [...(data.risk_factors || []), ...(data.policy_violations || [])];
@@ -604,9 +753,11 @@
         risksContainer.classList.add('hidden');
       }
 
+      // Canonical Normalized Stream
       const normPreview = document.getElementById('normalizedPreview');
-      normPreview.innerText = `[TYPE:${data.tier_used.includes('tool') ? 'TOOL' : 'PROMPT'}] ${data.verdict} (Action: ${data.action}) | Evaluated via ${data.tier_used}`;
+      normPreview.innerText = `[TYPE:${data.tier_used && data.tier_used.includes('tool') ? 'TOOL' : 'PROMPT'}] ${data.verdict} (Action: ${data.action}) | Evaluated via ${data.tier_used}`;
 
+      // Raw JSON
       document.getElementById('rawJsonResponse').innerText = JSON.stringify(data, null, 2);
     }
 
@@ -614,6 +765,8 @@
       return (str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
+    // Initialize Theme and Default Scenario on Page Load
+    initTheme();
     loadScenario('benign');
   </script>
 </body>
