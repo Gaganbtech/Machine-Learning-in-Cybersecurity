@@ -147,16 +147,27 @@ It classifies incoming traffic into four security risk classes:
 
 ## 📊 Model Evaluation & Benchmarks
 
-Evaluated on `data/processed/test.csv` (699 holdout samples, strictly group-partitioned with **zero template leakage**):
+### 1. In-Distribution Benchmark (`data/processed/test.csv` — 699 holdout samples, Zero-Leakage Group Partitioned)
 
-| Model Pipeline | Macro F1 | Benign FPR | Mean Latency | P95 Latency | QPS | Fast-Path Early Exit |
+| Model Pipeline | Macro F1 | Benign FPR | Mean Latency | P95 Latency | Throughput (QPS) | Fast-Path Early Exit |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Tier 1 (TF-IDF + Calibrated LR)** | **1.0000** | **0.00%** | 69.25 ms | 70.27 ms | 14.4 | N/A |
-| **Tier 2 (DistilBERT)** | **1.0000** | **0.00%** | 19.14 ms | 21.29 ms | 52.2 | N/A |
-| **AgentShield Hybrid Cascade** | **1.0000** | **0.00%** | 68.81 ms | 85.40 ms | 14.5 | **73.5%** |
+| **Tier 1 (TF-IDF + Calibrated LR)** | **1.0000** | **0.00%** | **1.38 ms** | **1.86 ms** | **723.3** | N/A |
+| **Tier 2 (DistilBERT)** | **1.0000** | **0.00%** | **23.66 ms** | **33.73 ms** | **42.3** | N/A |
+| **AgentShield Hybrid Cascade** | **1.0000** | **0.00%** | **6.87 ms** | **23.50 ms** | **145.6** | **73.5%** |
 
 > [!IMPORTANT]
 > **Benign False Positive Rate (FPR) = 0.00%**: Zero benign developer queries or standard agent actions were blocked, ensuring authorized developer workflows are never disrupted.
+> **Latency Optimization:** Tier 1 P95 latency reduced from 70.27 ms to **1.86 ms** via zero-copy CSR sparse vector indexing and elimination of multiprocessing worker overhead.
+
+### 2. Out-of-Distribution (OOD) Hard Realism Benchmark (240 unseen samples)
+
+Evaluates completely novel, paraphrased, multilingual, and subtle adversarial evasion techniques sharing zero templates with training data:
+
+| Pipeline Architecture | OOD Macro F1 | Mean Latency | Throughput (QPS) | Escalated to Tier 2 % |
+| :--- | :---: | :---: | :---: | :---: |
+| **Tier 1 (TF-IDF + Calibrated LR)** | **0.8454** | **1.41 ms** | **708.0** | N/A |
+| **Tier 2 (DistilBERT Context)** | **0.7833** | **33.45 ms** | **29.9** | N/A |
+| **AgentShield Hybrid Cascade** | **0.8227** | **15.88 ms** | **63.0** | **64.2%** |
 
 ---
 
@@ -178,7 +189,16 @@ pip install -r requirements.txt
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
-### 3. Start the FastAPI Gateway & Split-Screen UI
+### 3. Run In-Distribution & OOD Evaluation Benchmarks
+```bash
+# In-distribution evaluation
+PYTHONPATH=. python3 -m ml.evaluate
+
+# Out-of-distribution hard realism evaluation
+PYTHONPATH=. python3 -m ml.evaluate_ood
+```
+
+### 4. Start the FastAPI Gateway & Split-Screen UI
 ```bash
 PYTHONPATH=. python3 -m uvicorn src.main:app --host 0.0.0.0 --port 8000
 ```

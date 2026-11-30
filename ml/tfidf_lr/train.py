@@ -69,7 +69,7 @@ def train_tfidf_lr(
                 ),
             ),
         ],
-        n_jobs=-1
+        n_jobs=None
     )
 
     print("[*] Fitting FeatureUnion vectorizer...")

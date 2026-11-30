@@ -25,36 +25,41 @@ class TfidfPredictor:
             )
         self.artifact = joblib.load(model_path)
         self.feature_union = self.artifact["feature_union"]
+        # Eliminate Joblib multiprocessing overhead for single-query / low-latency inference
+        self.feature_union.n_jobs = None
+
         self.calibrated_model = self.artifact["calibrated_model"]
         self.base_model = self.artifact["base_model"]
-        self.feature_names = self.artifact["feature_names"]
+
+        # Cache model coefficients and feature names once at init time
+        self.coef_matrix = np.array(self.base_model.coef_)
+        self.feature_names = np.array(self.artifact["feature_names"])
         self.classes = list(self.calibrated_model.classes_)
         self.class_to_idx = {cls_name: i for i, cls_name in enumerate(self.classes)}
 
     def predict_one(self, text: str) -> Dict[str, Any]:
         """Performs inference on a single text string, returning class probabilities
-
         and top contributing n-grams.
         """
         results = self.predict_batch([text])
         return results[0]
 
     def predict_batch(self, texts: List[str]) -> List[Dict[str, Any]]:
-        """Batched inference with feature attribution."""
+        """Batched high-performance inference with zero-copy CSR feature attribution."""
         if not texts:
             return []
 
-        # Vectorize inputs
+        # Vectorize inputs directly (sub-millisecond sparse CSR matrix)
         X_vec = self.feature_union.transform(texts)
 
-        # Calibrated probabilities
+        # Calibrated probabilities via Platt scaling
         proba_matrix = self.calibrated_model.predict_proba(X_vec)
 
-        # Base model coefficients for linear attribution
-        # base_model.coef_ has shape (n_classes, n_features)
-        coef_matrix = self.base_model.coef_
-
         batch_results = []
+        indptr = X_vec.indptr
+        indices = X_vec.indices
+        data = X_vec.data
+
         for row_idx, text in enumerate(texts):
             probas = proba_matrix[row_idx]
             top_class_idx = int(np.argmax(probas))
@@ -66,26 +71,25 @@ class TfidfPredictor:
                 cls_name: float(probas[i]) for i, cls_name in enumerate(self.classes)
             }
 
-            # Calculate feature contributions for the predicted class
-            # Extract non-zero features for this specific row in sparse matrix
-            row_slice = X_vec.getrow(row_idx)
-            nonzero_indices = row_slice.indices
-            nonzero_values = row_slice.data
+            # Fast zero-copy CSR row slicing
+            start, end = indptr[row_idx], indptr[row_idx + 1]
+            row_nz_indices = indices[start:end]
+            row_nz_values = data[start:end]
 
             contributing_ngrams = []
-            if len(nonzero_indices) > 0:
-                class_coefs = coef_matrix[top_class_idx, nonzero_indices]
-                contributions = nonzero_values * class_coefs
+            if len(row_nz_indices) > 0:
+                class_coefs = self.coef_matrix[top_class_idx, row_nz_indices]
+                contributions = row_nz_values * class_coefs
 
-                # Top-5 positive contributors
-                top_k = min(5, len(nonzero_indices))
-                top_contrib_indices = np.argsort(contributions)[-top_k:][::-1]
+                # Extract top-5 positive contributors strictly from non-zero sparse indices
+                top_k = min(5, len(row_nz_indices))
+                top_rel_indices = np.argsort(contributions)[-top_k:][::-1]
 
-                for idx in top_contrib_indices:
-                    feat_global_idx = nonzero_indices[idx]
-                    feat_name = self.feature_names[feat_global_idx]
-                    score = float(contributions[idx])
+                for rel_idx in top_rel_indices:
+                    score = float(contributions[rel_idx])
                     if score > 0:
+                        feat_global_idx = row_nz_indices[rel_idx]
+                        feat_name = str(self.feature_names[feat_global_idx])
                         contributing_ngrams.append({
                             "ngram": feat_name,
                             "contribution": round(score, 4)
