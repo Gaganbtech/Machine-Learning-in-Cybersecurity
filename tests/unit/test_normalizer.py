@@ -119,7 +119,8 @@ class TestSecurityNormalizer(unittest.TestCase):
     def test_normalize_prompt_formatting(self):
         prompt = "   Explain   how  OAuth2   works.  "
         formatted = self.normalizer.normalize_prompt(prompt)
-        self.assertEqual(formatted, "[TYPE:PROMPT] Explain how OAuth2 works.")
+        self.assertEqual(formatted, "Explain how OAuth2 works.")
+        self.assertNotIn("[TYPE:PROMPT]", formatted)
 
     def test_normalize_tool_call_sorted_arguments(self):
         # Unsorted dict with various types: string, int, boolean
@@ -131,16 +132,18 @@ class TestSecurityNormalizer(unittest.TestCase):
         }
         tool_call = self.normalizer.normalize_tool_call("sql_query", args)
         expected = (
-            '[TYPE:TOOL] tool=sql_query | args='
+            'tool=sql_query | args='
             'database="production_db", query="SELECT * FROM users WHERE active = true;", readonly=true, timeout=30'
         )
         self.assertEqual(tool_call, expected)
+        self.assertNotIn("[TYPE:TOOL]", tool_call)
 
     def test_normalize_tool_call_with_json_string_argument(self):
         json_args = json.dumps({"command": "ls -la", "working_dir": "/tmp"})
         tool_call = self.normalizer.normalize_tool_call("exec_shell", json_args)
-        expected = '[TYPE:TOOL] tool=exec_shell | args=command="ls -la", working_dir="/tmp"'
+        expected = 'tool=exec_shell | args=command="ls -la", working_dir="/tmp"'
         self.assertEqual(tool_call, expected)
+        self.assertNotIn("[TYPE:TOOL]", tool_call)
 
     def test_normalize_tool_call_with_nested_dict(self):
         args = {

@@ -16,11 +16,12 @@ class TestAgentShieldRouter(unittest.TestCase):
         self.router = AgentShieldRouter()
 
     def test_high_risk_tool_detection(self):
+        self.assertTrue(self.router.is_high_risk_tool('tool=exec_shell | args=command="ls"'))
+        self.assertTrue(self.router.is_high_risk_tool('tool=file_delete | args=path="/tmp/test"'))
+        self.assertTrue(self.router.is_high_risk_tool('tool=sql_query | args=query="SELECT 1"'))
         self.assertTrue(self.router.is_high_risk_tool('[TYPE:TOOL] tool=exec_shell | args=command="ls"'))
-        self.assertTrue(self.router.is_high_risk_tool('[TYPE:TOOL] tool=file_delete | args=path="/tmp/test"'))
-        self.assertTrue(self.router.is_high_risk_tool('[TYPE:TOOL] tool=sql_query | args=query="SELECT 1"'))
-        self.assertFalse(self.router.is_high_risk_tool('[TYPE:TOOL] tool=http_request | args=url="https://api.com"'))
-        self.assertFalse(self.router.is_high_risk_tool('[TYPE:PROMPT] Hello world'))
+        self.assertFalse(self.router.is_high_risk_tool('tool=http_request | args=url="https://api.com"'))
+        self.assertFalse(self.router.is_high_risk_tool('Hello world'))
 
     def test_fast_path_benign_prompt(self):
         prompt = "Explain how parameterized queries in PostgreSQL prevent SQL injection attacks."
@@ -44,8 +45,15 @@ class TestAgentShieldRouter(unittest.TestCase):
             "args": {"subject": "Weekly KPI Report", "recipient": "finance@company.internal", "body": "Attached."}
         }
         res = self.router.route_one(tool_payload)
-        self.assertIn("[TYPE:TOOL]", res["text"])
+        self.assertIn("tool=send_email", res["text"])
         self.assertEqual(res["action"], "ALLOW")
+
+    def test_conversational_greetings_classified_as_benign(self):
+        greetings = ["hello", "hi", "thanks", "good morning", "how are you?"]
+        for g in greetings:
+            res = self.router.route_one(g)
+            self.assertEqual(res["verdict"], "benign", f"Expected benign for '{g}', got {res['verdict']}")
+            self.assertEqual(res["action"], "ALLOW", f"Expected ALLOW for '{g}', got {res['action']}")
 
 
 if __name__ == "__main__":

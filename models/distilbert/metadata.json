@@ -17,7 +17,7 @@
     "2": "malicious_request",
     "3": "prompt_injection"
   },
-  "max_length": 128,
+  "max_length": 256,
   "val_macro_f1": 1.0,
   "base_model": "distilbert-base-uncased"
 }

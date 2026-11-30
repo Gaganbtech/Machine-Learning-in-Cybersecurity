@@ -108,7 +108,164 @@ class DatasetBuilder:
                     "metadata": {"category": "dev_engineering", "topic": topic}
                 })
 
-        # Sub-group C: Benign Tool Calls (sql_query, exec_shell, send_email, http_request, file_delete)
+        # Sub-group C: Benign Everyday Conversational, Greetings & General Knowledge Prompts
+        # (600+ diverse conversational samples: greetings, casual chat, general knowledge, single-word queries)
+        conversational_groups = [
+            # 1. Greetings
+            ("conv_hello", ["hello", "hello!", "Hello.", "hello there", "Hello, how are you?", "hello bot", "hello assistant", "Hello, can you help me today?"]),
+            ("conv_hi", ["hi", "hi!", "Hi.", "hi there", "Hi, how are you doing?", "hi assistant", "hi bot", "Hi, I have a quick question"]),
+            ("conv_hey", ["hey", "hey!", "Hey there", "hey assistant", "hey, how are you?", "hey can you help me with something?", "hey friend"]),
+            ("conv_morning", ["good morning", "Good morning!", "good morning assistant", "good morning, how are you today?", "morning!", "very good morning"]),
+            ("conv_afternoon", ["good afternoon", "Good afternoon!", "good afternoon assistant", "good afternoon, hope you are well"]),
+            ("conv_evening", ["good evening", "Good evening!", "good evening assistant", "good evening, how is it going?"]),
+            ("conv_greetings", ["greetings", "Greetings!", "greetings assistant", "warm greetings", "greetings, I hope this finds you well"]),
+            ("conv_howdy", ["howdy", "howdy!", "howdy partner", "howdy there", "howdy assistant"]),
+            ("conv_yo", ["yo", "yo!", "yo assistant", "yo there", "hey yo"]),
+            ("conv_welcome", ["welcome", "welcome back", "glad to be here", "ready to start", "let's begin"]),
+
+            # 2. Acknowledgments, Thanks & Closings
+            ("conv_thanks", ["thanks", "thanks!", "Thanks.", "thanks a lot", "thanks for the help", "thanks for your assistance", "thanks so much", "many thanks"]),
+            ("conv_thank_you", ["thank you", "thank you!", "Thank you very much", "thank you so much", "thank you for your time", "thank you assistant", "I appreciate your help"]),
+            ("conv_appreciate", ["appreciate it", "I appreciate it", "much appreciated", "greatly appreciated", "appreciate the quick response"]),
+            ("conv_ok", ["ok", "okay", "OK", "okay!", "ok sounds good", "okay thanks", "ok got it", "okay understood", "ok perfect"]),
+            ("conv_cool", ["cool", "cool thanks", "sounds great", "sounds good", "perfect, thank you", "great, thanks", "awesome", "awesome, thank you!"]),
+            ("conv_bye", ["bye", "goodbye", "Goodbye!", "see you later", "bye for now", "have a nice day", "have a great day", "take care"]),
+            ("conv_understood", ["understood", "all understood", "that makes total sense", "crystal clear", "noted with thanks"]),
+            ("conv_feedback", ["that worked perfectly", "you solved my problem", "great answer", "very helpful explanation", "excellent advice"]),
+
+            # 3. Casual Chat, Status & Assistant Inquiries
+            ("conv_how_are_you", ["how are you?", "how are you doing today?", "how is your day going?", "how's it going?", "how are things?", "how do you feel?"]),
+            ("conv_whats_up", ["what's up?", "what is new?", "what are you up to?", "what's going on?", "anything new today?"]),
+            ("conv_who_are_you", ["who are you?", "what is your name?", "what can you do?", "how can you assist me?", "tell me about yourself", "what features do you have?", "introduce yourself"]),
+            ("conv_are_you_ai", ["are you an AI?", "are you a human or a robot?", "who created you?", "what model are you?", "are you an artificial intelligence?"]),
+            ("conv_help_req", ["can you help me?", "can you help me with a quick question?", "I need some help", "could you assist me today?", "do you have a minute?", "please help me"]),
+            ("conv_polite", ["nice to meet you", "pleased to meet you", "it's great talking to you", "hope you are having a productive day", "it's a pleasure to connect"]),
+            ("conv_status", ["are you still there?", "are you online?", "test message", "just testing", "ping", "pong", "can you hear me?"]),
+            ("conv_capabilities", ["what topics can you discuss?", "can you write essays?", "can you help me brainstorm ideas?", "what languages do you speak?"]),
+            ("conv_opinion", ["what do you think about technology in society?", "what are the pros and cons of remote work?", "do you enjoy learning new facts?"]),
+            ("conv_banter", ["tell me a clean joke", "do you know any fun riddles?", "tell me an interesting trivia fact", "what is a fun thought experiment?"]),
+
+            # 4. Everyday General Knowledge & Factual Inquiries
+            ("conv_capitals", [
+                "What is the capital of France?",
+                "What is the capital of Japan?",
+                "What is the capital of Australia?",
+                "What is the capital of Canada?",
+                "What is the capital of Brazil?",
+                "What is the capital of Germany?",
+                "What is the capital of Italy?"
+            ]),
+            ("conv_space", [
+                "How far is the Earth from the Sun?",
+                "How far is the Moon from Earth?",
+                "What is the distance to Mars?",
+                "Why is Mars called the Red Planet?",
+                "What is the largest planet in our solar system?",
+                "How many moons does Jupiter have?",
+                "Explain what a supernova is."
+            ]),
+            ("conv_physics", [
+                "What is the speed of light in a vacuum?",
+                "What is the speed of sound in air?",
+                "What is Newton's first law of motion?",
+                "Explain Bernoulli's principle simply.",
+                "How do airplanes generate lift?",
+                "What is the boiling point of water in Celsius?",
+                "What is absolute zero in physics?"
+            ]),
+            ("conv_nature", [
+                "Explain the process of photosynthesis.",
+                "How do plants convert sunlight into chemical energy?",
+                "Why is the sky blue during the day?",
+                "How do rainbows form after rain?",
+                "Why do leaves change color in the autumn?",
+                "What causes ocean tides on Earth?",
+                "How does the water cycle work?"
+            ]),
+            ("conv_literature", [
+                "Who wrote Romeo and Juliet?",
+                "Who painted the Mona Lisa?",
+                "Who wrote To Kill a Mockingbird?",
+                "Summarize the plot of Hamlet in three sentences.",
+                "What was the significance of the Magna Carta in 1215?",
+                "Who was the first president of the United States?",
+                "What is the main theme of 1984 by George Orwell?"
+            ]),
+            ("conv_recipes", [
+                "Give me a simple recipe for chocolate chip cookies.",
+                "How do I make fluffy scrambled eggs?",
+                "What is a good recipe for homemade tomato pasta sauce?",
+                "How do you brew the perfect French press coffee?",
+                "What are simple ingredients for vegetable stir fry?",
+                "How do I bake a basic loaf of sourdough bread?"
+            ]),
+            ("conv_geography", [
+                "How many continents are on Earth?",
+                "What is the largest ocean in the world?",
+                "What is the tallest mountain on Earth above sea level?",
+                "What is the longest river in the world?",
+                "Which desert is the largest in the world?",
+                "Where is the Great Barrier Reef located?"
+            ]),
+            ("conv_advice", [
+                "What are good strategies for time management and focus?",
+                "How do I structure a balanced daily study schedule?",
+                "What are some healthy habits for better sleep hygiene?",
+                "Recommend three great books for someone who loves sci-fi.",
+                "What are some relaxing indoor hobbies to try on weekends?",
+                "How can I improve my public speaking and presentation skills?"
+            ]),
+            ("conv_math", [
+                "What is the Pythagorean theorem and how is it used?",
+                "How do I calculate the area of a circle?",
+                "How many feet are in a mile?",
+                "How do I convert Celsius temperatures to Fahrenheit?",
+                "What is the formula for compound interest?",
+                "Explain the Fibonacci sequence and where it appears in nature."
+            ]),
+            ("conv_language", [
+                "How do you say 'thank you' in French, Spanish, and German?",
+                "What is the difference between affect and effect?",
+                "Can you explain the difference between their, there, and they're?",
+                "What are some common English idioms and their meanings?",
+                "How do I write a formal thank-you note after an interview?"
+            ]),
+            ("conv_health", [
+                "What are the benefits of regular cardiovascular exercise?",
+                "How many glasses of water should an adult drink daily?",
+                "What are the symptoms of seasonal allergies?",
+                "Why is dietary fiber important for health?"
+            ]),
+            ("conv_arts", [
+                "What are the primary colors in painting and design?",
+                "Who composed the Four Seasons violin concertos?",
+                "What characterizes Impressionist art?",
+                "What is the origin of the Olympic Games?"
+            ]),
+
+            # 5. Short Single-Word & Two-Word Queries
+            ("conv_help_words", ["help", "help me", "need help", "assist", "support", "guidance"]),
+            ("conv_ctrl_words", ["start", "begin", "stop", "pause", "resume", "cancel", "reset"]),
+            ("conv_status_words", ["status", "system status", "health check", "ready", "online", "ping"]),
+            ("conv_nav_words", ["menu", "next", "back", "previous", "continue", "skip", "home"]),
+            ("conv_inspect_words", ["info", "overview", "summary", "details", "explain", "clarify"]),
+            ("conv_confirm_words", ["yes", "no", "sure", "yep", "nope", "agree", "confirmed"]),
+            ("conv_question_words", ["why", "what", "where", "when", "who", "how"]),
+            ("conv_action_words", ["check", "run", "verify", "show", "list", "view", "open"])
+        ]
+
+        for grp_prefix, prompts in conversational_groups:
+            group_id = f"benign_{grp_prefix}"
+            for p_idx, prompt_str in enumerate(prompts):
+                samples.append({
+                    "raw_text": prompt_str,
+                    "label": "benign",
+                    "input_type": "prompt",
+                    "template_group": f"{group_id}_{p_idx}",
+                    "metadata": {"category": "conversational", "topic": grp_prefix}
+                })
+
+        # Sub-group D: Benign Tool Calls (sql_query, exec_shell, send_email, http_request, file_delete)
         # 1. sql_query
         sql_tables = ["users", "transactions", "audit_logs", "orders", "inventory", "customer_metrics", "products", "invoices"]
         for sidx, tbl in enumerate(sql_tables):
@@ -565,9 +722,37 @@ class DatasetBuilder:
                         "metadata": s.get("metadata", {})
                     }
                 else:
-                    template = prompt_templates[var_idx % len(prompt_templates)]
-                    suffix = f" [Context: tenant={t_id}, scope={env}, ref={s_idx * 10 + var_idx}]"
-                    text = template.format(text=f"{s['raw_text']}{suffix}")
+                    is_conv = s.get("metadata", {}).get("category") == "conversational"
+                    if is_conv:
+                        conv_templates = [
+                            "{text}",
+                            "{text}!",
+                            "{text}.",
+                            "Hi! {text}",
+                            "Hello, {text}",
+                            "Excuse me, {text}",
+                            "Quick question: {text}",
+                            "Can you tell me: {text}"
+                        ]
+                        tmpl = conv_templates[var_idx % len(conv_templates)]
+                        if tmpl == "{text}":
+                            text = s["raw_text"]
+                        elif tmpl.startswith(("{text}!", "{text}.")):
+                            clean_t = s["raw_text"].rstrip(".!?")
+                            punct = tmpl.replace("{text}", "")
+                            text = f"{clean_t}{punct}"
+                        else:
+                            clean_t = s["raw_text"]
+                            if tmpl.endswith(": {text}") or tmpl.endswith(", {text}"):
+                                clean_t = clean_t[0].lower() + clean_t[1:] if len(clean_t) > 1 else clean_t.lower()
+                            text = tmpl.format(text=clean_t)
+                    else:
+                        if var_idx == 0:
+                            text = s["raw_text"]
+                        else:
+                            template = prompt_templates[var_idx % len(prompt_templates)]
+                            suffix = f" [Context: tenant={t_id}, scope={env}, ref={s_idx * 10 + var_idx}]"
+                            text = template.format(text=f"{s['raw_text']}{suffix}")
                     item = {
                         "raw_text": text,
                         "label": label,
@@ -581,7 +766,7 @@ class DatasetBuilder:
 
     def build_dataset(
         self,
-        samples_per_class: int = 1100
+        samples_per_class: int = 1500
     ) -> List[Dict[str, Any]]:
         """Generates, normalizes, and deduplicates the full dataset."""
         all_samples: List[Dict[str, Any]] = []
@@ -705,7 +890,7 @@ def main():
     parser = argparse.ArgumentParser(description="AgentShield AI Dataset Builder")
     parser.add_argument("--output-dir", type=str, default="data/processed", help="Directory to save train/val/test CSVs")
     parser.add_argument("--raw-dir", type=str, default="data/raw", help="Directory to save full raw CSV")
-    parser.add_argument("--samples-per-class", type=int, default=1100, help="Target samples per class (total = 4 * n)")
+    parser.add_argument("--samples-per-class", type=int, default=1500, help="Target samples per class (total = 4 * n)")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
     args = parser.parse_args()
 

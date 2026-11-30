@@ -32,7 +32,7 @@ class AgentShieldRouter:
 
     HIGH_RISK_TOOLS = {"exec_shell", "file_delete", "sql_query"}
 
-    _TOOL_PATTERN = re.compile(r"\[TYPE:TOOL\]\s+tool=([a-zA-Z0-9_-]+)")
+    _TOOL_PATTERN = re.compile(r"(?:\[TYPE:TOOL\]\s+)?tool=([a-zA-Z0-9_-]+)")
 
     def __init__(
         self,
@@ -98,6 +98,9 @@ class AgentShieldRouter:
                 norm_str = self.normalizer.normalize_tool_call(inp["tool"], inp["args"])
             elif isinstance(inp, str):
                 if inp.startswith("[TYPE:PROMPT]") or inp.startswith("[TYPE:TOOL]"):
+                    cleaned = re.sub(r"^\[TYPE:(?:PROMPT|TOOL)\]\s*", "", inp)
+                    norm_str = self.normalizer.normalize_prompt(cleaned) if not inp.startswith("[TYPE:TOOL]") else cleaned
+                elif inp.startswith("tool="):
                     norm_str = inp
                 else:
                     norm_str = self.normalizer.normalize_prompt(inp)

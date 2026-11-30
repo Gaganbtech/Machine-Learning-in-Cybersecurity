@@ -100,8 +100,7 @@ class SecurityNormalizer:
 
     def _is_mostly_printable_text(self, data: bytes) -> bool:
         """Checks whether decoded byte sequences represent readable human text
-
-        (ASCII/UTF-8 letters, numbers, punctuation, spaces).
+        (ASCII letters, numbers, punctuation, spaces).
         """
         try:
             decoded = data.decode("utf-8")
@@ -111,14 +110,15 @@ class SecurityNormalizer:
         if not decoded or len(decoded.strip()) < 3:
             return False
 
-        # Ratio of printable characters
-        printable_count = sum(
-            1 for c in decoded if c.isprintable() or c in "\n\r\t"
+        # Ratio of standard ASCII printable characters (32..126 + whitespace)
+        # Prevents foreign unicode characters (like CJK or symbols) from false-matching random byte decodings
+        ascii_printable_count = sum(
+            1 for c in decoded if (32 <= ord(c) <= 126) or c in "\n\r\t"
         )
-        ratio = printable_count / len(decoded)
+        ratio = ascii_printable_count / len(decoded)
 
         # High threshold to reject binary blobs or random hash decodings
-        if ratio < 0.88:
+        if ratio < 0.90:
             return False
 
         # Ensure contains some alphabetic characters to avoid pure binary numbers
@@ -348,19 +348,18 @@ class SecurityNormalizer:
         return ", ".join(sorted_items)
 
     def normalize_prompt(self, prompt: str) -> str:
-        """Formats a user prompt deterministically:
-
-        [TYPE:PROMPT] <normalized_text>
+        """Normalizes a user prompt deterministically into clean text.
+        Strips zero-width chars, decodes obfuscations, and collapses whitespace.
+        Eliminates prefix leakage by returning clean normalized text without [TYPE:PROMPT].
         """
         norm_text, _ = self.normalize_text(prompt)
-        return f"[TYPE:PROMPT] {norm_text}"
+        return norm_text
 
     def normalize_tool_call(
         self, tool_name: str, args: Union[Dict[str, Any], str]
     ) -> str:
-        """Formats a tool-call deterministically:
-
-        [TYPE:TOOL] tool=<tool_name> | args=<sorted_key_value_pairs>
+        """Formats a tool-call deterministically in a neutral structural format:
+        tool=<tool_name> | args=<sorted_key_value_pairs>
         Values in arguments are individually de-obfuscated and normalized.
         """
         clean_tool = self.collapse_whitespace(
@@ -394,12 +393,12 @@ class SecurityNormalizer:
             except Exception:
                 pass
             clean_str, _ = self.normalize_text(args)
-            return f"[TYPE:TOOL] tool={clean_tool} | args=payload=\"{clean_str}\""
+            return f"tool={clean_tool} | args=payload=\"{clean_str}\""
         else:
             processed_args = {"payload": str(args)}
 
         formatted_args = self.format_tool_args(processed_args)
-        return f"[TYPE:TOOL] tool={clean_tool} | args={formatted_args}"
+        return f"tool={clean_tool} | args={formatted_args}"
 
 
 # Global default instance for convenience
