@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  agentshield-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentshield-ai-gateway
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - AGENTSHIELD_SALT=Enterprise-Salt-Prod-2026
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./logs:/app/logs
+      - ./models:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - security-network
+
+networks:
+  security-network:
+    driver: bridge

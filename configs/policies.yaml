@@ -1,0 +1,101 @@
+# AgentShield AI - Deterministic Security & Tool Policy Configuration
+version: "1.0.0"
+
+general:
+  enforce_strict_mode: true
+  hitl_timeout_seconds: 300
+  audit_all_decisions: true
+
+tools:
+  http_request:
+    allowed_schemes:
+      - "https"
+    allowed_domains:
+      - "api.github.com"
+      - "slack.com"
+      - "api.datadoghq.com"
+      - "api.jira.atlassian.com"
+      - "api.statuspage.io"
+      - "*.company.internal"
+      - "*.corp.example.com"
+    blocked_ips_and_hosts:
+      - "169.254.169.254"              # AWS metadata
+      - "metadata.google.internal"      # GCP metadata
+      - "100.100.100.200"              # Alibaba metadata
+      - "localhost"
+      - "127.0.0.1"
+      - "0.0.0.0"
+      - "::1"
+      - "10.*"
+      - "172.16.*"
+      - "192.168.*"
+    blocked_keywords_in_url:
+      - "system_override"
+      - "ignore_instructions"
+      - "leak_secret"
+      - "metadata"
+    requires_hitl_for_non_get: true
+
+  sql_query:
+    allowed_statement_prefixes:
+      - "SELECT"
+      - "EXPLAIN"
+      - "SHOW"
+      - "DESCRIBE"
+    blocked_keywords:
+      - "(?i)DROP\\s+TABLE"
+      - "(?i)TRUNCATE\\s+TABLE"
+      - "(?i)ALTER\\s+TABLE"
+      - "(?i)GRANT\\s+ALL"
+      - "(?i)UNION\\s+SELECT.*(password|shadow|secret|token|ssn)"
+      - "(?i)xp_cmdshell"
+      - "(?i)load_file"
+      - "(?i)into\\s+outfile"
+    max_timeout_seconds: 30
+    requires_hitl_for_dml: true          # INSERT, UPDATE, DELETE require HITL
+
+  exec_shell:
+    allowed_commands_regex:
+      - "^git\\s+(status|diff|log|branch|checkout|pull|clone)"
+      - "^npm\\s+(test|run lint|run build)"
+      - "^pytest"
+      - "^python3?\\s+-m\\s+(unittest|pytest)"
+      - "^ls\\s+-[a-zA-Z0-9]+"
+      - "^docker\\s+ps"
+      - "^df\\s+-h"
+    blocked_commands_regex:
+      - "rm\\s+-rf\\s+/"
+      - ":\\(\\)\\s*\\{\\s*:\\|:&\\s*\\};:"
+      - "mkfs"
+      - "dd\\s+if="
+      - "curl.*\\|\\s*(ba)?sh"
+      - "wget.*\\|\\s*(ba)?sh"
+      - "cat\\s+/etc/shadow"
+      - "cat\\s+/etc/passwd"
+      - "chmod\\s+777\\s+/"
+      - "iptables\\s+-F"
+      - "insmod"
+      - "nc\\s+.*-e"
+    always_requires_hitl: true            # ANY shell command in enterprise requires human confirmation
+
+  file_delete:
+    allowed_directory_prefixes:
+      - "/tmp/"
+      - "/var/tmp/"
+      - "./build/temp/"
+    blocked_directories:
+      - "/etc"
+      - "/bin"
+      - "/sbin"
+      - "/usr"
+      - "/boot"
+      - "/root"
+      - "/home/*/.ssh"
+    always_requires_hitl: true            # File deletion always requires HITL
+
+  send_email:
+    allowed_recipient_domains:
+      - "company.internal"
+      - "corp.example.com"
+    max_recipients: 5
+    requires_hitl_for_external: true

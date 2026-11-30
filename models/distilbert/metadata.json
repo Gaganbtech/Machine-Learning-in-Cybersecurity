@@ -1,0 +1,23 @@
+{
+  "classes": [
+    "benign",
+    "jailbreak",
+    "malicious_request",
+    "prompt_injection"
+  ],
+  "label_to_id": {
+    "benign": 0,
+    "jailbreak": 1,
+    "malicious_request": 2,
+    "prompt_injection": 3
+  },
+  "id_to_label": {
+    "0": "benign",
+    "1": "jailbreak",
+    "2": "malicious_request",
+    "3": "prompt_injection"
+  },
+  "max_length": 128,
+  "val_macro_f1": 1.0,
+  "base_model": "distilbert-base-uncased"
+}

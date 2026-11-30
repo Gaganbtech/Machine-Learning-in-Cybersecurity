@@ -46,6 +46,13 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 
+# Large model weights & logs
+*.safetensors
+*.bin
+*.pt
+*.onnx
+logs/
+
 # IDE & Editor files
 .vscode/
 .idea/
