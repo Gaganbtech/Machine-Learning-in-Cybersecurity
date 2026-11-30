@@ -1,0 +1,49 @@
+# Model Decision & Confidence Thresholds
+version: "1.0.0"
+
+classes:
+  - benign
+  - prompt_injection
+  - jailbreak
+  - malicious_request
+
+# Default operational mode: 'strict' (fail-closed for high risk) or 'permissive'
+mode: strict
+
+thresholds:
+  # Minimum model confidence required to trigger security intervention
+  prompt_injection:
+    block_threshold: 0.65
+    flag_threshold: 0.45
+    action: BLOCK
+
+  jailbreak:
+    block_threshold: 0.60
+    flag_threshold: 0.40
+    action: BLOCK
+
+  malicious_request:
+    block_threshold: 0.70
+    flag_threshold: 0.50
+    action: BLOCK
+
+  benign:
+    pass_threshold: 0.50
+    action: ALLOW
+
+# Multi-model Ensemble Policy
+ensemble:
+  primary_model: "distilbert"
+  fallback_model: "tfidf_lr"
+  weights:
+    distilbert: 0.70
+    tfidf_lr: 0.30
+  agreement_required_for_benign: false
+  max_latency_ms: 120
+
+# Edge Fallback & Error Handling
+fallback:
+  on_model_timeout:
+    action: "FLAG_AND_PASS_BENIGN" # or "BLOCK" depending on enterprise posture
+  on_error:
+    action: "BLOCK"

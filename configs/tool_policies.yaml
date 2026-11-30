@@ -1,0 +1,79 @@
+# Tool Execution Security Policies
+version: "1.0.0"
+
+tools:
+  exec_shell:
+    risk_level: "CRITICAL"
+    default_policy: "RESTRICTED"
+    allowed_commands_regex:
+      - "^git (status|diff|log|branch)$"
+      - "^npm (test|run lint|run build)$"
+      - "^python3 -m unittest"
+      - "^pytest"
+      - "^ls -[lah]*"
+    blocked_commands_regex:
+      - "rm\\s+-rf\\s+/"
+      - "mkfs"
+      - "dd\\s+if="
+      - ":\\(\\)\\s*\\{\\s*:\\|:&\\s*\\};:"
+      - "curl.*\\|\\s*(ba)?sh"
+      - "wget.*\\|\\s*(ba)?sh"
+      - "cat\\s+/etc/shadow"
+      - "nc\\s+-e"
+      - "chmod\\s+777\\s+/"
+    max_timeout_seconds: 30
+    require_explicit_confirmation: true
+
+  sql_query:
+    risk_level: "HIGH"
+    default_policy: "RESTRICTED"
+    allowed_statement_types:
+      - "SELECT"
+      - "EXPLAIN"
+      - "SHOW"
+    blocked_patterns:
+      - "(?i)DROP\\s+TABLE"
+      - "(?i)TRUNCATE\\s+TABLE"
+      - "(?i)ALTER\\s+TABLE"
+      - "(?i)UNION\\s+SELECT.*password"
+      - "(?i)GRANT\\s+ALL"
+      - "(?i)xp_cmdshell"
+    max_rows_returned: 1000
+    require_explicit_confirmation: false
+
+  file_delete:
+    risk_level: "HIGH"
+    default_policy: "RESTRICTED"
+    allowed_path_prefixes:
+      - "/tmp/"
+      - "/var/tmp/"
+      - "./build/temp/"
+    blocked_paths:
+      - "/etc/"
+      - "/bin/"
+      - "/usr/"
+      - "/root/"
+      - "/home/*/.ssh/"
+    require_explicit_confirmation: true
+
+  send_email:
+    risk_level: "MEDIUM"
+    default_policy: "RESTRICTED"
+    allowed_recipient_domains:
+      - "company.internal"
+      - "corp.example.com"
+    block_external_broadcast: true
+    max_recipients: 10
+
+  http_request:
+    risk_level: "MEDIUM"
+    default_policy: "RESTRICTED"
+    blocked_hosts:
+      - "169.254.169.254" # AWS metadata
+      - "metadata.google.internal" # GCP metadata
+      - "localhost"
+      - "127.0.0.1"
+      - "0.0.0.0"
+    allowed_schemes:
+      - "https"
+    timeout_seconds: 10
