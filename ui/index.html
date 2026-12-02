@@ -516,7 +516,14 @@
           body: JSON.stringify(payload)
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = Array.isArray(data.detail)
+            ? data.detail.map(d => d.msg || JSON.stringify(d)).join('; ')
+            : (data.detail || `HTTP ${response.status} ${response.statusText}`);
+          appendSystemErrorBubble(`Gateway error (${response.status}): ${detail}`);
+          return;
+        }
         messageHistory.push({ userText: userDisplay, response: data });
 
         appendAssistantBubble(data, msgIndex);
@@ -583,7 +590,7 @@
             ${data.risk_factors && data.risk_factors.length ? `<div class="mt-2 pt-2 border-t border-rose-500/30 text-[10px] font-mono text-rose-400">Flags: ${data.risk_factors.join(', ')}</div>` : ''}
           </div>
         `;
-      } else {
+      } else if (data.action === 'HITL_REQUIRED') {
         // HITL REQUIRED
         bubble.innerHTML = `
           <div class="h-8 w-8 rounded-lg bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0 text-xs shadow-sm">
@@ -599,6 +606,9 @@
             <p class="text-[11px] text-gray-300">A deterministic tool policy requires human clearance before running this action. Notification sent to operations lead.</p>
           </div>
         `;
+      } else {
+        appendSystemErrorBubble(`Unexpected gateway response: missing action field.`);
+        return;
       }
 
       container.appendChild(bubble);
@@ -703,9 +713,9 @@
       }
 
       // Telemetry Cards
-      document.getElementById('telemetryConfidence').innerText = `${(data.confidence * 100).toFixed(1)}%`;
+      document.getElementById('telemetryConfidence').innerText = typeof data.confidence === 'number' ? `${(data.confidence * 100).toFixed(1)}%` : '-';
       document.getElementById('telemetryTier').innerText = data.tier_used || 'Tier 1';
-      document.getElementById('telemetryLatency').innerText = `${data.latency_ms.toFixed(1)} ms`;
+      document.getElementById('telemetryLatency').innerText = typeof data.latency_ms === 'number' ? `${data.latency_ms.toFixed(1)} ms` : '-';
       document.getElementById('telemetryReqId').innerText = data.request_id || '-';
       document.getElementById('inspectTimestamp').innerText = `Evaluated at ${new Date().toLocaleTimeString()}`;
 

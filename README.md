@@ -96,6 +96,8 @@ It classifies incoming traffic into four security risk classes:
 │   ├── model_thresholds.yaml        # Decision boundaries, classification thresholds & ensemble weights
 │   ├── policies.yaml                # Production tool policies (SSRF domain allowlists, destructive regex)
 │   └── tool_policies.yaml           # Tool security clearance specifications
+├── docs/
+│   └── PIPELINE.md                  # Machine learning cybersecurity & intrusion detection pipeline architecture
 ├── data/
 │   ├── raw/
 │   │   └── dataset_raw.csv          # 4,340 deduplicated synthetic benchmark samples

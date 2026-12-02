@@ -25,12 +25,25 @@ share/python-wheels/
 .installed.cfg
 *.egg
 
-# Virtual environments
+# Virtual environments & local configuration
 .env
+.env.*
+!.env.example
 .venv
 env/
 venv/
 ENV/
+
+# Credentials, Keys & Secrets
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+credentials.json
+secrets.json
+auth.json
 
 # Unit test / coverage reports
 htmlcov/
@@ -46,11 +59,14 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 
-# Large model weights & logs
+# Large model weights, checkpoints & logs (>100MB protection)
 *.safetensors
 *.bin
 *.pt
+*.pth
 *.onnx
+*.h5
+*.tar.gz
 logs/
 
 # IDE & Editor files
@@ -60,3 +76,4 @@ logs/
 *.swo
 *~
 .DS_Store
+._*
